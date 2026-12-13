@@ -72,3 +72,8 @@ class TestClusterTable(unittest.TestCase):
         table = ClusterTable.loads(data)
         lines = table.dumps().decode().splitlines()
         self.assertEqual(lines[1], "\t".join(self.row[:7] + self.row[13:]))
+
+    def test_dump_empty(self):
+        table = ClusterTable.from_clusters([])
+        lines = table.dumps().splitlines()
+        self.assertEqual(len(lines), 1)

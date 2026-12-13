@@ -83,10 +83,13 @@ class Table(Dumpable, Loadable):
         columns = self._get_columns()
 
         if data is not None:
+            n = len(data)
             for column in columns:
                 if column.name not in data.columns:
                     data = data.with_columns(polars.lit(column.default).alias(column.name))
-            self.data = data
+            # NOTE(@althonos): Fix issue with empty dataframes getting added
+            #                  an empty row with default values
+            self.data = data[:n]
         else:
             self.data = polars.DataFrame([
                 polars.Series(column.name, dtype=column.dtype)
